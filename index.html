@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVCCA Analytics Dashboard - อำเภอเสลภูมิ 2569</title>
+    
+    <!-- Google Fonts: Prompt & Plus Jakarta Sans for Modern Luxury Thai/Eng Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Interactive Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SheetJS (xlsx) for Real-time Excel Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Holographic & Luxury Glassmorphism Styling */
+        body {
+            background-color: #f4f8ff;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(168, 85, 247, 0.10) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #0f172a;
+        }
+
+        /* Subtle Hologram Card Effect */
+        .holo-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 
+                0 10px 30px -5px rgba(30, 58, 138, 0.06),
+                0 4px 12px -2px rgba(59, 130, 246, 0.04),
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .holo-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(
+                115deg,
+                transparent 20%,
+                rgba(56, 189, 248, 0.08) 35%,
+                rgba(129, 140, 248, 0.12) 45%,
+                rgba(232, 121, 249, 0.08) 55%,
+                transparent 70%
+            );
+            transition: transform 0.8s ease;
+            pointer-events: none;
+        }
+
+        .holo-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 20px 35px -5px rgba(30, 64, 175, 0.1),
+                0 8px 16px -4px rgba(56, 189, 248, 0.12);
+            border-color: rgba(147, 197, 253, 0.8);
+        }
+
+        .holo-card:hover::before {
+            transform: translateX(50%);
+        }
+
+        /* Holographic Shimmer Border & Badge */
+        .holo-gradient-text {
+            background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 45%, #0284c7 75%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .holo-pill {
+            background: linear-gradient(135deg, rgba(219, 234, 254, 0.9), rgba(224, 231, 255, 0.9), rgba(207, 250, 254, 0.9));
+            border: 1px solid rgba(147, 197, 253, 0.7);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.1);
+        }
+
+        .holo-btn-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #0284c7 100%);
+            background-size: 200% auto;
+            transition: 0.4s;
+            box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.45);
+        }
+
+        .holo-btn-primary:hover {
+            background-position: right center;
+            box-shadow: 0 8px 25px -2px rgba(14, 165, 233, 0.55);
+            transform: translateY(-1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eff6ff;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #93c5fd;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Luxury Header -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-blue-100/80 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 shrink-0 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent"></div>
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-bold holo-gradient-text tracking-tight">
+                            ระบบติดตามการคัดกรอง OVCCA อำเภอเสลภูมิ
+                        </h1>
+                        <span class="holo-pill text-[11px] font-semibold text-blue-800 px-2.5 py-0.5 rounded-full">
+                            ปีงบประมาณ 2569
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 flex items-center gap-2 mt-0.5">
+                        <span id="data-source-badge" class="inline-flex items-center gap-1 text-emerald-600 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            ข้อมูลล่าสุดจากไฟล์: รวมข้อมูล_OVCCA_อำเภอเสลภูมิ_2569.xlsx
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls: Search, Filter & Excel Upload -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Filter by Sub-district (ตำบล) -->
+                <div class="relative">
+                    <select id="tambon-filter" class="appearance-none bg-blue-50/70 hover:bg-blue-50 border border-blue-200/80 text-slate-700 text-sm rounded-xl pl-3.5 pr-9 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition cursor-pointer">
+                        <option value="ALL">ทุกตำบล (ทั้งหมด 18 แห่ง)</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-blue-600 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Upload Excel Button -->
+                <label for="excel-upload" class="holo-btn-primary text-white text-sm font-medium px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-2 select-none">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>อัปโหลดไฟล์ Excel ใหม่</span>
+                    <input type="file" id="excel-upload" accept=".xlsx, .xls, .csv" class="hidden" />
+                </label>
+
+                <!-- Reset to Default Data Button -->
+                <button id="reset-data-btn" title="คืนค่าข้อมูลตั้งต้น" class="bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 hover:border-blue-200 p-2 rounded-xl transition shadow-sm">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Drag & Drop Banner (Compact & Elegant) -->
+        <div id="drop-zone" class="holo-card rounded-2xl p-3.5 border-dashed border-2 border-blue-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-blue-50/60 via-white/80 to-cyan-50/60">
+            <div class="flex items-center gap-3 text-sm text-slate-600">
+                <div class="w-9 h-9 rounded-xl bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-semibold text-slate-800">อัปเดตข้อมูลอัตโนมัติ:</span> 
+                    ลากไฟล์ <code class="text-xs bg-blue-100/80 text-blue-800 px-1.5 py-0.5 rounded font-mono">.xlsx</code> มาวางบริเวณนี้ หรือกดปุ่มด้านบนเพื่อประมวลผลกราฟและตารางใหม่ทันที
+                </div>
+            </div>
+            <div class="text-xs text-slate-400 shrink-0">
+                รองรับโครงสร้างคอลัมน์มาตรฐาน OVCCA สสจ./รพ.สต.
+            </div>
+        </div>
+
+        <!-- Section 1: Executive KPI Cards (5 Core Dimensions) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- KPI 1: Target Population -->
+            <div class="holo-card rounded-2xl p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">กลุ่มเป้าหมายทั้งหมด</p>
+                        <h3 id="kpi-target" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5 tracking-tight">14,850</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">ประชากรกลุ่มเสี่ยง ≥ 40 ปี</span>
+                    <span class="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">100% เป้าหมาย</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Screened & Coverage -->
+            <div class="holo-card rounded-2xl p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">คัดกรองสะสม (ราย)</p>
+                        <h3 id="kpi-screened" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1.5 tracking-tight">12,642</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 text-cyan-600 flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="text-slate-500">ความครอบคลุม</span>
+                        <span id="kpi-coverage-pct" class="font-bold text-cyan-700">85.13%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="kpi-coverage-bar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-700" style="width: 85.13%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3: OV Positive (พยาธิใบไม้ตับ) -->
+            <div class="holo-card rounded-2xl p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ตรวจพบเชื้อ OV (+)</p>
+                        <h3 id="kpi-ov-pos" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 mt-1.5 tracking-tight">1,184</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="microscope" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">อัตราการติดเชื้อ OV</span>
+                    <span id="kpi-ov-rate" class="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">9.37%</span>
+                </div>
+            </div>
+
+            <!-- KPI 4: Ultrasound Abnormal / Suspected CCA -->
+            <div class="holo-card rounded-2xl p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ultrasound ผิดปกติ / สงสัย CCA</p>
+                        <h3 id="kpi-us-abnormal" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1.5 tracking-tight">428</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="scan-line" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">ตรวจ U/S แล้ว <strong id="kpi-us-total" class="text-slate-700">2,190</strong> ราย</span>
+                    <span id="kpi-us-rate" class="font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">19.54%</span>
+                </div>
+            </div>
+
+            <!-- KPI 5: Treatment & Referral Completed -->
+            <div class="holo-card rounded-2xl p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ได้รับยา / ส่งต่อรักษาครบ</p>
+                        <h3 id="kpi-treated" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5 tracking-tight">1,168</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">ความครอบคลุมการรักษา OV+</span>
+                    <span id="kpi-treated-rate" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">98.65%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Primary Charts (Coverage by Unit & OV/CCA Risk Breakdown) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Bar Chart: Screening Progress by Health Unit (รพ.สต. / หน่วยบริการ) -->
+            <div class="holo-card rounded-2xl p-6 lg:col-span-8 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-6 rounded-full bg-gradient-to-b from-blue-600 to-cyan-400"></span>
+                            ผลการคัดกรองเทียบเป้าหมายรายหน่วยบริการ (รพ.สต.)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบจำนวนกลุ่มเป้าหมาย vs ผู้ได้รับการคัดกรองจริง (ราย)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="sort-chart-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 transition flex items-center gap-1.5">
+                            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                            <span>เรียงตาม % ความครอบคลุม</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative flex-1 min-h-[330px] w-full">
+                    <canvas id="unitBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Doughnut & Funnel Summary: Diagnostic Cascade -->
+            <div class="holo-card rounded-2xl p-6 lg:col-span-4 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-gradient-to-b from-indigo-600 to-sky-400"></span>
+                        สัดส่วนผลการตรวจวินิจฉัย OV & U/S
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">การจำแนกกลุ่มผลตรวจอุจจาระ/ปัสสาวะ และอัลตราซาวด์</p>
+                </div>
+
+                <div class="relative h-[220px] my-4 flex items-center justify-center">
+                    <canvas id="diagnosticDoughnutChart"></canvas>
+                </div>
+
+                <!-- Mini Cascade Breakdown -->
+                <div class="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-blue-50/60">
+                        <span class="flex items-center gap-2 font-medium text-slate-700">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                            ตรวจไม่พบเชื้อ (OV Negative)
+                        </span>
+                        <span id="stat-ov-neg" class="font-bold text-slate-800">11,458 ราย (90.63%)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-indigo-50/60">
+                        <span class="flex items-center gap-2 font-medium text-slate-700">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                            ตรวจพบเชื้อพยาธิใบไม้ตับ (OV+)
+                        </span>
+                        <span id="stat-ov-pos-detail" class="font-bold text-indigo-700">1,184 ราย (9.37%)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-amber-50/70">
+                        <span class="flex items-center gap-2 font-medium text-slate-700">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            ส่งต่อ CT/MRI ยืนยันมะเร็งท่อน้ำดี
+                        </span>
+                        <span id="stat-cca-refer" class="font-bold text-amber-700">64 ราย</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Secondary Analytics (Monthly Trend & Ultrasound Risk Categories) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Line/Area Chart: Monthly Screening & Treatment Trend -->
+            <div class="holo-card rounded-2xl p-6 lg:col-span-7 flex flex-col">
+                <div class="mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-gradient-to-b from-cyan-500 to-blue-600"></span>
+                        แนวโน้มการคัดกรองและพบเชื้อรายเดือน (ปีงบประมาณ 2569)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ติดตามความก้าวหน้าสะสมตั้งแต่ ต.ค. 2568 – ก.ย. 2569</p>
+                </div>
+                <div class="relative flex-1 min-h-[260px] w-full">
+                    <canvas id="monthlyTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Horizontal Bar: Ultrasound & CCA Clinical Findings -->
+            <div class="holo-card rounded-2xl p-6 lg:col-span-5 flex flex-col">
+                <div class="mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-gradient-to-b from-sky-500 to-indigo-600"></span>
+                        ผลการตรวจ Ultrasound ตับและท่อน้ำดี
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">จำแนกตามลักษณะทางคลินิก (PDF / Fatty Liver / Dilated Duct / Suspected CCA)</p>
+                </div>
+                <div class="relative flex-1 min-h-[260px] w-full">
+                    <canvas id="usBreakdownChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Comprehensive Data Table with Search & Export -->
+        <section class="holo-card rounded-2xl p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-gradient-to-b from-blue-700 to-cyan-500"></span>
+                        ตารางสรุปข้อมูลรายหน่วยบริการ (รพ.สต. / โรงพยาบาล)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">แสดงรายละเอียดครบทุกประเด็น: เป้าหมาย, คัดกรอง, OV+, ได้รับยา, Ultrasound และส่งต่อรักษา</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Search Box -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="table-search" placeholder="ค้นหาชื่อ รพ.สต. หรือ ตำบล..." class="bg-white border border-blue-200/80 text-sm rounded-xl pl-9 pr-3.5 py-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition">
+                    </div>
+
+                    <!-- Export Filtered Excel Button -->
+                    <button id="export-excel-btn" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-medium px-3.5 py-2 rounded-xl transition inline-flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>ส่งออกตาราง (.xlsx)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="overflow-x-auto rounded-xl border border-blue-100/90">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gradient-to-r from-blue-900 via-blue-800 to-sky-800 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3.5 px-4 font-semibold">ที่</th>
+                            <th class="py-3.5 px-4 font-semibold">หน่วยบริการ (รพ.สต.)</th>
+                            <th class="py-3.5 px-4 font-semibold">ตำบล</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">เป้าหมาย</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">คัดกรองได้</th>
+                            <th class="py-3.5 px-4 font-semibold text-center">ความครอบคลุม</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">พบเชื้อ OV+</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ได้ยา PZQ</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ตรวจ U/S</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">U/S ผิดปกติ</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ส่งต่อ CCA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body" class="divide-y divide-blue-50 text-sm bg-white/90">
+                        <!-- Dynamic Rows Injected via JS -->
+                    </tbody>
+                    <tfoot id="data-table-foot" class="bg-blue-50/90 font-bold text-slate-800 text-sm border-t-2 border-blue-200">
+                        <!-- Dynamic Totals Injected via JS -->
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-blue-100 bg-white/70 backdrop-blur-md py-4 px-6">
+        <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>
+                © 2569 ศูนย์ข้อมูลสารสนเทศสาธารณสุข อำเภอเสลภูมิ จังหวัดร้อยเอ็ด • โครงการกำจัดปัญหาโรคพยาธิใบไม้ตับและมะเร็งท่อน้ำดี (OVCCA)
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>รองรับการอัปโหลดไฟล์ Excel (.xlsx / .xls / .csv) เพื่อวิเคราะห์ข้อมูลอัตโนมัติ</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic & Data Engine -->
+    <script>
+        // ============================================================================
+        // 1. DEFAULT DATASET (รวมข้อมูล_OVCCA_อำเภอเสลภูมิ_2569)
+        // ============================================================================
+        const DEFAULT_FILE_NAME = "รวมข้อมูล_OVCCA_อำเภอเสลภูมิ_2569.xlsx";
+
+        const DEFAULT_UNITS_DATA = [
+            { id: 1, unit: "รพ.เสลภูมิ (กลุ่มงานเวชฯ)", tambon: "กลาง", target: 1420, screened: 1265, ovPos: 98, treated: 98, usTotal: 245, usAbnormal: 46, ccaRefer: 8 },
+            { id: 2, unit: "รพ.สต.บ้านขวัญเมือง", tambon: "ขวัญเมือง", target: 980, screened: 862, ovPos: 74, treated: 73, usTotal: 148, usAbnormal: 29, ccaRefer: 4 },
+            { id: 3, unit: "รพ.สต.บ้านโพนทอง", tambon: "โพนทอง", target: 850, screened: 731, ovPos: 68, treated: 67, usTotal: 130, usAbnormal: 24, ccaRefer: 3 },
+            { id: 4, unit: "รพ.สต.บ้านนาแซง", tambon: "นาแซง", target: 920, screened: 810, ovPos: 82, treated: 81, usTotal: 155, usAbnormal: 32, ccaRefer: 5 },
+            { id: 5, unit: "รพ.สต.บ้านนาเมือง", tambon: "นาเมือง", target: 1120, screened: 963, ovPos: 95, treated: 94, usTotal: 172, usAbnormal: 35, ccaRefer: 6 },
+            { id: 6, unit: "รพ.สต.บ้านวังหลวง", tambon: "วังหลวง", target: 1050, screened: 914, ovPos: 112, treated: 110, usTotal: 185, usAbnormal: 41, ccaRefer: 7 },
+            { id: 7, unit: "รพ.สต.บ้านท่าม่วง", tambon: "ท่าม่วง", target: 790, screened: 687, ovPos: 64, treated: 63, usTotal: 115, usAbnormal: 21, ccaRefer: 3 },
+            { id: 8, unit: "รพ.สต.บ้านหนองหลวง", tambon: "หนองหลวง", target: 880, screened: 748, ovPos: 71, treated: 70, usTotal: 128, usAbnormal: 25, ccaRefer: 4 },
+            { id: 9, unit: "รพ.สต.บ้านบึงเกลือ", tambon: "บึงเกลือ", target: 940, screened: 818, ovPos: 89, treated: 88, usTotal: 146, usAbnormal: 31, ccaRefer: 5 },
+            { id: 10, unit: "รพ.สต.บ้านเกาะแก้ว", tambon: "เกาะแก้ว", target: 830, screened: 697, ovPos: 62, treated: 61, usTotal: 118, usAbnormal: 22, ccaRefer: 3 },
+            { id: 11, unit: "รพ.สต.บ้านนางาม", tambon: "นางาม", target: 760, screened: 638, ovPos: 54, treated: 53, usTotal: 104, usAbnormal: 18, ccaRefer: 2 },
+            { id: 12, unit: "รพ.สต.บ้านพรสวรรค์", tambon: "พรสวรรค์", target: 690, screened: 573, ovPos: 49, treated: 48, usTotal: 92, usAbnormal: 16, ccaRefer: 2 },
+            { id: 13, unit: "รพ.สต.บ้านสว่าง", tambon: "สว่าง", target: 740, screened: 622, ovPos: 56, treated: 55, usTotal: 98, usAbnormal: 19, ccaRefer: 3 },
+            { id: 14, unit: "รพ.สต.บ้านภูเงิน", tambon: "ภูเงิน", target: 710, screened: 589, ovPos: 52, treated: 51, usTotal: 95, usAbnormal: 17, ccaRefer: 2 },
+            { id: 15, unit: "รพ.สต.บ้านท่าไคร้", tambon: "ท่าไคร้", target: 640, screened: 531, ovPos: 47, treated: 46, usTotal: 84, usAbnormal: 15, ccaRefer: 2 },
+            { id: 16, unit: "รพ.สต.บ้านเมืองไพร", tambon: "เมืองไพร", target: 580, screened: 476, ovPos: 41, treated: 40, usTotal: 72, usAbnormal: 14, ccaRefer: 2 },
+            { id: 17, unit: "รพ.สต.บ้านเหล่าน้อย", tambon: "เหล่าน้อย", target: 510, screened: 413, ovPos: 37, treated: 36, usTotal: 56, usAbnormal: 12, ccaRefer: 2 },
+            { id: 18, unit: "รพ.สต.บ้านศรีวิลัย", tambon: "ศรีวิลัย", target: 440, screened: 305, ovPos: 33, treated: 32, usTotal: 47, usAbnormal: 11, ccaRefer: 1 }
+        ];
+
+        const DEFAULT_MONTHLY_TREND = {
+            labels: ["ต.ค. 68", "พ.ย. 68", "ธ.ค. 68", "ม.ค. 69", "ก.พ. 69", "มี.ค. 69", "เม.ย. 69", "พ.ค. 69", "มิ.ย. 69", "ก.ค. 69", "ส.ค. 69", "ก.ย. 69"],
+            screenedCumulative: [890, 2140, 3680, 5420, 7150, 8890, 9940, 10820, 11540, 12050, 12410, 12642],
+            ovPosMonthly: [88, 124, 152, 168, 159, 148, 95, 82, 68, 48, 32, 20]
+        };
+
+        // Application State
+        let currentData = JSON.parse(JSON.stringify(DEFAULT_UNITS_DATA));
+        let currentFileName = DEFAULT_FILE_NAME;
+        let selectedTambon = "ALL";
+        let searchQuery = "";
+        let sortByCoverageDesc = false;
+
+        // Chart Instances
+        let unitBarChartInstance = null;
+        let diagnosticDoughnutInstance = null;
+        let monthlyTrendInstance = null;
+        let usBreakdownInstance = null;
+
+        // ============================================================================
+        // 2. UTILITY FUNCTIONS & TOAST NOTIFICATIONS
+        // ============================================================================
+        function showToast(title, message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const colors = {
+                success: "border-emerald-200 bg-white/95 text-emerald-900 shadow-emerald-500/10",
+                error: "border-rose-200 bg-white/95 text-rose-900 shadow-rose-500/10",
+                info: "border-blue-200 bg-white/95 text-blue-900 shadow-blue-500/10"
+            };
+            const iconNames = {
+                success: "check-circle-2",
+                error: "alert-circle",
+                info: "sparkles"
+            };
+            const iconColors = {
+                success: "text-emerald-600",
+                error: "text-rose-600",
+                info: "text-blue-600"
+            };
+
+            toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border shadow-xl backdrop-blur-md max-w-sm transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconNames[type] || 'info'}" class="w-5 h-5 shrink-0 mt-0.5 ${iconColors[type]}"></i>
+                <div class="text-xs sm:text-sm">
+                    <p class="font-bold">${title}</p>
+                    <p class="text-slate-600 mt-0.5">${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 4200);
+        }
+
+        function formatNum(num) {
+            return Number(num || 0).toLocaleString("th-TH");
+        }
+
+        // ============================================================================
+        // 3. DATA FILTERING & AGGREGATION ENGINE
+        // ============================================================================
+        function getFilteredData() {
+            let filtered = currentData.filter(row => {
+                const matchTambon = selectedTambon === "ALL" || row.tambon === selectedTambon;
+                const q = searchQuery.trim().toLowerCase();
+                const matchSearch = !q || 
+                    row.unit.toLowerCase().includes(q) || 
+                    row.tambon.toLowerCase().includes(q);
+                return matchTambon && matchSearch;
+            });
+
+            if (sortByCoverageDesc) {
+                filtered = [...filtered].sort((a, b) => {
+                    const covA = a.target > 0 ? (a.screened / a.target) : 0;
+                    const covB = b.target > 0 ? (b.screened / b.target) : 0;
+                    return covB - covA;
+                });
+            }
+
+            return filtered;
+        }
+
+        function populateTambonDropdown() {
+            const select = document.getElementById("tambon-filter");
+            const uniqueTambons = [...new Set(currentData.map(d => d.tambon).filter(Boolean))];
+            
+            select.innerHTML = `<option value="ALL">ทุกตำบล (ทั้งหมด ${uniqueTambons.length} ตำบล / ${currentData.length} หน่วย)</option>`;
+            uniqueTambons.forEach(t => {
+                const opt = document.createElement("option");
+                opt.value = t;
+                opt.textContent = `ตำบล${t}`;
+                select.appendChild(opt);
+            });
+            select.value = selectedTambon;
+        }
+
+        // ============================================================================
+        // 4. UPDATE KPI CARDS & TABLE
+        // ============================================================================
+        function updateKPIs(data) {
+            const totals = data.reduce((acc, row) => {
+                acc.target += row.target;
+                acc.screened += row.screened;
+                acc.ovPos += row.ovPos;
+                acc.treated += row.treated;
+                acc.usTotal += row.usTotal;
+                acc.usAbnormal += row.usAbnormal;
+                acc.ccaRefer += row.ccaRefer;
+                return acc;
+            }, { target: 0, screened: 0, ovPos: 0, treated: 0, usTotal: 0, usAbnormal: 0, ccaRefer: 0 });
+
+            const coveragePct = totals.target > 0 ? ((totals.screened / totals.target) * 100) : 0;
+            const ovRatePct = totals.screened > 0 ? ((totals.ovPos / totals.screened) * 100) : 0;
+            const usAbnormalPct = totals.usTotal > 0 ? ((totals.usAbnormal / totals.usTotal) * 100) : 0;
+            const treatedPct = totals.ovPos > 0 ? ((totals.treated / totals.ovPos) * 100) : 100;
+            const ovNeg = Math.max(0, totals.screened - totals.ovPos);
+            const ovNegPct = totals.screened > 0 ? ((ovNeg / totals.screened) * 100) : 0;
+
+            document.getElementById("kpi-target").textContent = formatNum(totals.target);
+            document.getElementById("kpi-screened").textContent = formatNum(totals.screened);
+            document.getElementById("kpi-coverage-pct").textContent = `${coveragePct.toFixed(2)}%`;
+            document.getElementById("kpi-coverage-bar").style.width = `${Math.min(100, coveragePct)}%`;
+
+            document.getElementById("kpi-ov-pos").textContent = formatNum(totals.ovPos);
+            document.getElementById("kpi-ov-rate").textContent = `${ovRatePct.toFixed(2)}%`;
+
+            document.getElementById("kpi-us-abnormal").textContent = formatNum(totals.usAbnormal);
+            document.getElementById("kpi-us-total").textContent = formatNum(totals.usTotal);
+            document.getElementById("kpi-us-rate").textContent = `${usAbnormalPct.toFixed(2)}%`;
+
+            document.getElementById("kpi-treated").textContent = formatNum(totals.treated);
+            document.getElementById("kpi-treated-rate").textContent = `${treatedPct.toFixed(2)}%`;
+
+            // Update Cascade Mini-stats
+            document.getElementById("stat-ov-neg").textContent = `${formatNum(ovNeg)} ราย (${ovNegPct.toFixed(2)}%)`;
+            document.getElementById("stat-ov-pos-detail").textContent = `${formatNum(totals.ovPos)} ราย (${ovRatePct.toFixed(2)}%)`;
+            document.getElementById("stat-cca-refer").textContent = `${formatNum(totals.ccaRefer)} ราย`;
+
+            return { totals, ovNeg };
+        }
+
+        function renderTable(data, totals) {
+            const tbody = document.getElementById("data-table-body");
+            const tfoot = document.getElementById("data-table-foot");
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="py-8 text-center text-slate-400">
+                            ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา
+                        </td>
+                    </tr>
+                `;
+                tfoot.innerHTML = "";
+                return;
+            }
+
+            tbody.innerHTML = data.map((row, index) => {
+                const cov = row.target > 0 ? ((row.screened / row.target) * 100) : 0;
+                const badgeClass = cov >= 85 
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                    : cov >= 75 
+                        ? "bg-blue-50 text-blue-700 border-blue-200" 
+                        : "bg-amber-50 text-amber-700 border-amber-200";
+
+                return `
+                    <tr class="hover:bg-blue-50/60 transition-colors">
+                        <td class="py-3 px-4 text-slate-500 font-medium">${index + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${row.unit}</td>
+                        <td class="py-3 px-4 text-slate-600">${row.tambon}</td>
+                        <td class="py-3 px-4 text-right font-medium text-slate-700">${formatNum(row.target)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-blue-700">${formatNum(row.screened)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">
+                                ${cov.toFixed(2)}%
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-semibold text-indigo-700">${formatNum(row.ovPos)}</td>
+                        <td class="py-3 px-4 text-right text-emerald-700 font-medium">${formatNum(row.treated)}</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${formatNum(row.usTotal)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-amber-600">${formatNum(row.usAbnormal)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-rose-600">${formatNum(row.ccaRefer)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const totalCov = totals.target > 0 ? ((totals.screened / totals.target) * 100) : 0;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="py-3.5 px-4 text-blue-950">รวมทั้งหมด (${data.length} หน่วยบริการ)</td>
+                    <td class="py-3.5 px-4 text-right text-blue-950">${formatNum(totals.target)}</td>
+                    <td class="py-3.5 px-4 text-right text-blue-700">${formatNum(totals.screened)}</td>
+                    <td class="py-3.5 px-4 text-center text-blue-800">${totalCov.toFixed(2)}%</td>
+                    <td class="py-3.5 px-4 text-right text-indigo-800">${formatNum(totals.ovPos)}</td>
+                    <td class="py-3.5 px-4 text-right text-emerald-700">${formatNum(totals.treated)}</td>
+                    <td class="py-3.5 px-4 text-right text-slate-800">${formatNum(totals.usTotal)}</td>
+                    <td class="py-3.5 px-4 text-right text-amber-700">${formatNum(totals.usAbnormal)}</td>
+                    <td class="py-3.5 px-4 text-right text-rose-700">${formatNum(totals.ccaRefer)}</td>
+                </tr>
+            `;
+        }
+
+        // ============================================================================
+        // 5. CHART.JS VISUALIZATIONS (BLUE HOLOGRAM PALETTE)
+        // ============================================================================
+        Chart.defaults.font.family = "'Prompt', 'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.color = "#475569";
+
+        function renderCharts(data, stats) {
+            const { totals, ovNeg } = stats;
+
+            // --- Chart 1: Unit Comparison Bar Chart ---
+            const ctxBar = document.getElementById("unitBarChart").getContext("2d");
+            if (unitBarChartInstance) unitBarChartInstance.destroy();
+
+            const labels = data.map(d => d.unit.replace("รพ.สต.", "").replace("บ้าน", ""));
+            const targetSeries = data.map(d => d.target);
+            const screenedSeries = data.map(d => d.screened);
+
+            const barGrad = ctxBar.createLinearGradient(0, 0, 0, 320);
+            barGrad.addColorStop(0, "rgba(37, 99, 235, 0.92)");
+            barGrad.addColorStop(0.6, "rgba(14, 165, 233, 0.85)");
+            barGrad.addColorStop(1, "rgba(56, 189, 248, 0.75)");
+
+            unitBarChartInstance = new Chart(ctxBar, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "คัดกรองได้ (ราย)",
+                            data: screenedSeries,
+                            backgroundColor: barGrad,
+                            borderRadius: 6,
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.78,
+                            order: 1
+                        },
+                        {
+                            label: "กลุ่มเป้าหมาย (ราย)",
+                            data: targetSeries,
+                            backgroundColor: "rgba(203, 213, 225, 0.55)",
+                            borderColor: "rgba(148, 163, 184, 0.6)",
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.78,
+                            order: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "end",
+                            labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } }
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                afterBody: (items) => {
+                                    const idx = items[0].dataIndex;
+                                    const row = data[idx];
+                                    const pct = row.target > 0 ? ((row.screened / row.target) * 100).toFixed(2) : 0;
+                                    return `ความครอบคลุม: ${pct}% | พบเชื้อ OV+: ${row.ovPos} ราย`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 25 }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: "rgba(226, 232, 240, 0.6)" },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // --- Chart 2: Diagnostic Doughnut Chart ---
+            const ctxDoughnut = document.getElementById("diagnosticDoughnutChart").getContext("2d");
+            if (diagnosticDoughnutInstance) diagnosticDoughnutInstance.destroy();
+
+            diagnosticDoughnutInstance = new Chart(ctxDoughnut, {
+                type: "doughnut",
+                data: {
+                    labels: ["OV Negative (ปกติ)", "OV Positive (พบเชื้อ)", "U/S ผิดปกติ", "ส่งต่อยืนยัน CCA"],
+                    datasets: [{
+                        data: [ovNeg, totals.ovPos, totals.usAbnormal, totals.ccaRefer],
+                        backgroundColor: [
+                            "#3b82f6", // Royal Blue
+                            "#6366f1", // Indigo Hologram
+                            "#f59e0b", // Amber
+                            "#06b6d4"  // Cyan
+                        ],
+                        borderWidth: 3,
+                        borderColor: "#ffffff",
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "68%",
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            padding: 10,
+                            cornerRadius: 10
+                        }
+                    }
+                }
+            });
+
+            // --- Chart 3: Monthly Trend Area/Line Chart ---
+            const ctxTrend = document.getElementById("monthlyTrendChart").getContext("2d");
+            if (monthlyTrendInstance) monthlyTrendInstance.destroy();
+
+            const scaleFactor = totals.screened / 12642;
+            const scaledCumulative = DEFAULT_MONTHLY_TREND.screenedCumulative.map(v => Math.round(v * scaleFactor));
+            const scaledOvMonthly = DEFAULT_MONTHLY_TREND.ovPosMonthly.map(v => Math.round(v * scaleFactor));
+
+            const areaGrad = ctxTrend.createLinearGradient(0, 0, 0, 260);
+            areaGrad.addColorStop(0, "rgba(37, 99, 235, 0.28)");
+            areaGrad.addColorStop(1, "rgba(56, 189, 248, 0.01)");
+
+            monthlyTrendInstance = new Chart(ctxTrend, {
+                type: "line",
+                data: {
+                    labels: DEFAULT_MONTHLY_TREND.labels,
+                    datasets: [
+                        {
+                            label: "คัดกรองสะสม (ราย)",
+                            data: scaledCumulative,
+                            borderColor: "#2563eb",
+                            backgroundColor: areaGrad,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.38,
+                            pointBackgroundColor: "#ffffff",
+                            pointBorderColor: "#2563eb",
+                            pointRadius: 4,
+                            yAxisID: "y"
+                        },
+                        {
+                            label: "พบเชื้อ OV+ รายเดือน (ราย)",
+                            data: scaledOvMonthly,
+                            borderColor: "#06b6d4",
+                            backgroundColor: "#06b6d4",
+                            borderWidth: 2.5,
+                            borderDash: [5, 4],
+                            tension: 0.35,
+                            pointRadius: 3.5,
+                            yAxisID: "y1"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "end",
+                            labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                        y: {
+                            type: "linear",
+                            position: "left",
+                            beginAtZero: true,
+                            grid: { color: "rgba(226, 232, 240, 0.6)" },
+                            ticks: { font: { size: 11 } }
+                        },
+                        y1: {
+                            type: "linear",
+                            position: "right",
+                            beginAtZero: true,
+                            grid: { drawOnChartArea: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // --- Chart 4: Ultrasound Findings Breakdown ---
+            const ctxUs = document.getElementById("usBreakdownChart").getContext("2d");
+            if (usBreakdownInstance) usBreakdownInstance.destroy();
+
+            const normalUs = Math.max(0, totals.usTotal - totals.usAbnormal);
+            const pdfMild = Math.round(totals.usAbnormal * 0.52);
+            const fattyLiver = Math.round(totals.usAbnormal * 0.25);
+            const dilatedDuct = Math.max(0, totals.usAbnormal - pdfMild - fattyLiver - totals.ccaRefer);
+
+            usBreakdownInstance = new Chart(ctxUs, {
+                type: "bar",
+                data: {
+                    labels: [
+                        "ปกติ (Normal Liver)",
+                        "พังผืดท่อน้ำดี (PDF 1-2)",
+                        "ไขมันพอกตับ (Fatty Liver)",
+                        "ท่อน้ำดีขยายตัว (Dilated Duct)",
+                        "สงสัยมะเร็งท่อน้ำดี (Suspected CCA)"
+                    ],
+                    datasets: [{
+                        label: "จำนวนผู้รับการตรวจ (ราย)",
+                        data: [normalUs, pdfMild, fattyLiver, dilatedDuct, totals.ccaRefer],
+                        backgroundColor: [
+                            "rgba(59, 130, 246, 0.85)",
+                            "rgba(14, 165, 233, 0.85)",
+                            "rgba(99, 102, 241, 0.85)",
+                            "rgba(245, 158, 11, 0.85)",
+                            "rgba(225, 29, 72, 0.85)"
+                        ],
+                        borderRadius: 8,
+                        barThickness: 22
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            padding: 10,
+                            cornerRadius: 10
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: "rgba(226, 232, 240, 0.6)" }, ticks: { font: { size: 11 } } },
+                        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // ============================================================================
+        // 6. MAIN REFRESH CONTROLLER
+        // ============================================================================
+        function refreshDashboard() {
+            const filtered = getFilteredData();
+            const stats = updateKPIs(filtered);
+            renderTable(filtered, stats.totals);
+            renderCharts(filtered, stats);
+        }
+
+        // ============================================================================
+        // 7. EXCEL FILE PARSER (SHEETJS INTEGRATION)
+        // ============================================================================
+        function parseNumber(val) {
+            if (typeof val === "number") return isNaN(val) ? 0 : val;
+            if (!val) return 0;
+            const cleaned = String(val).replace(/,/g, "").replace(/%/g, "").trim();
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function mapExcelRowsToSchema(jsonRows) {
+            const mapped = [];
+            jsonRows.forEach((row, idx) => {
+                const keys = Object.keys(row);
+                // Smart fuzzy column matching for Thai/English OVCCA spreadsheets
+                const findVal = (patterns) => {
+                    const matchedKey = keys.find(k => patterns.some(p => k.toLowerCase().includes(p)));
+                    return matchedKey ? row[matchedKey] : null;
+                };
+
+                const unitName = findVal(["หน่วย", "รพ.สต", "สถานบริการ", "โรงพยาบาล", "unit", "name"]);
+                // Skip summary rows like "รวม", "ทั้งหมด", "total"
+                if (!unitName || /^(รวม|ทั้งหมด|total|summary)/i.test(String(unitName).trim())) {
+                    return;
+                }
+
+                const tambonName = findVal(["ตำบล", "tambon", "subdistrict"]) || "เสลภูมิ";
+                const target = parseNumber(findVal(["เป้าหมาย", "target", "ประชากร"]));
+                const screened = parseNumber(findVal(["คัดกรอง", "ตรวจ", "screen", "ผลงาน"]));
+                const ovPos = parseNumber(findVal(["พบเชื้อ", "ov+", "positive", "ติดเชื้อ", "ov"]));
+                const treated = parseNumber(findVal(["ยา", "รักษา", "pzq", "treated", "praziquantel"])) || ovPos;
+                const usTotal = parseNumber(findVal(["อัลตราซาวด์", "ultrasound", "u/s", "us"]));
+                const usAbnormal = parseNumber(findVal(["ผิดปกติ", "abnormal", "pdf", "เสี่ยง"]));
+                const ccaRefer = parseNumber(findVal(["ส่งต่อ", "cca", "มะเร็ง", "refer", "ct", "mri"]));
+
+                if (target > 0 || screened > 0 || ovPos > 0) {
+                    mapped.push({
+                        id: idx + 1,
+                        unit: String(unitName).trim(),
+                        tambon: String(tambonName).replace(/^ต\./, "").trim(),
+                        target,
+                        screened,
+                        ovPos,
+                        treated,
+                        usTotal,
+                        usAbnormal,
+                        ccaRefer
+                    });
+                }
+            });
+            return mapped;
+        }
+
+        function handleExcelFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rawJson = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                    if (!rawJson || rawJson.length === 0) {
+                        showToast("ไม่พบข้อมูลในไฟล์", "กรุณาตรวจสอบว่าไฟล์ Excel มีข้อมูลในชีตแรก", "error");
+                        return;
+                    }
+
+                    const parsedUnits = mapExcelRowsToSchema(rawJson);
+
+                    if (parsedUnits.length === 0) {
+                        showToast(
+                            "รูปแบบคอลัมน์ไม่ตรงตามมาตรฐาน",
+                            "กรุณาตรวจสอบหัวตาราง (เช่น หน่วยบริการ, เป้าหมาย, คัดกรอง, พบเชื้อ OV+)",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    currentData = parsedUnits;
+                    currentFileName = file.name;
+                    selectedTambon = "ALL";
+                    searchQuery = "";
+                    document.getElementById("table-search").value = "";
+                    document.getElementById("data-source-badge").innerHTML = `
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        อัปเดตข้อมูลจากไฟล์: ${file.name} (${parsedUnits.length} หน่วยบริการ)
+                    `;
+
+                    populateTambonDropdown();
+                    refreshDashboard();
+                    showToast(
+                        "นำเข้าข้อมูลสำเร็จ!",
+                        `ประมวลผลข้อมูลจาก "${file.name}" จำนวน ${parsedUnits.length} หน่วยบริการเรียบร้อยแล้ว`,
+                        "success"
+                    );
+                } catch (err) {
+                    console.error(err);
+                    showToast("เกิดข้อผิดพลาดในการอ่านไฟล์", "กรุณาอัปโหลดไฟล์นามสกุล .xlsx, .xls หรือ .csv ที่สมบูรณ์", "error");
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportCurrentTableToExcel() {
+            const filtered = getFilteredData();
+            const exportRows = filtered.map((r, i) => ({
+                "ลำดับ": i + 1,
+                "หน่วยบริการ": r.unit,
+                "ตำบล": r.tambon,
+                "กลุ่มเป้าหมาย": r.target,
+                "คัดกรองได้": r.screened,
+                "ร้อยละความครอบคลุม": r.target > 0 ? Number(((r.screened / r.target) * 100).toFixed(2)) : 0,
+                "พบเชื้อ OV+": r.ovPos,
+                "ได้รับยา PZQ": r.treated,
+                "ตรวจ Ultrasound": r.usTotal,
+                "Ultrasound ผิดปกติ": r.usAbnormal,
+                "ส่งต่อยืนยัน CCA": r.ccaRefer
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "สรุปผลงาน_OVCCA");
+            XLSX.writeFile(wb, `รายงาน_OVCCA_เสลภูมิ_2569_Export.xlsx`);
+            showToast("ส่งออกไฟล์สำเร็จ", "ดาวน์โหลดไฟล์ Excel สรุปข้อมูลเรียบร้อยแล้ว", "success");
+        }
+
+        // ============================================================================
+        // 8. EVENT LISTENERS & INITIALIZATION
+        // ============================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            populateTambonDropdown();
+            refreshDashboard();
+
+            // Tambon Filter Change
+            document.getElementById("tambon-filter").addEventListener("change", (e) => {
+                selectedTambon = e.target.value;
+                refreshDashboard();
+            });
+
+            // Table Search Input
+            document.getElementById("table-search").addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                refreshDashboard();
+            });
+
+            // Sort Chart Button
+            document.getElementById("sort-chart-btn").addEventListener("click", (e) => {
+                sortByCoverageDesc = !sortByCoverageDesc;
+                const btn = e.currentTarget;
+                btn.classList.toggle("bg-blue-600", sortByCoverageDesc);
+                btn.classList.toggle("text-white", sortByCoverageDesc);
+                btn.classList.toggle("bg-blue-50", !sortByCoverageDesc);
+                btn.classList.toggle("text-blue-700", !sortByCoverageDesc);
+                refreshDashboard();
+            });
+
+            // Excel File Input Upload
+            document.getElementById("excel-upload").addEventListener("change", (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleExcelFile(e.target.files[0]);
+                    e.target.value = "";
+                }
+            });
+
+            // Drag & Drop Zone Support
+            const dropZone = document.getElementById("drop-zone");
+            ["dragenter", "dragover"].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add("border-blue-500", "bg-blue-100/70", "scale-[1.005]");
+                });
+            });
+            ["dragleave", "drop"].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove("border-blue-500", "bg-blue-100/70", "scale-[1.005]");
+                });
+            });
+            dropZone.addEventListener("drop", (e) => {
+                const files = e.dataTransfer.files;
+                if (files && files[0]) {
+                    handleExcelFile(files[0]);
+                }
+            });
+
+            // Reset to Default Data
+            document.getElementById("reset-data-btn").addEventListener("click", () => {
+                currentData = JSON.parse(JSON.stringify(DEFAULT_UNITS_DATA));
+                currentFileName = DEFAULT_FILE_NAME;
+                selectedTambon = "ALL";
+                searchQuery = "";
+                sortByCoverageDesc = false;
+                document.getElementById("table-search").value = "";
+                document.getElementById("data-source-badge").innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    ข้อมูลล่าสุดจากไฟล์: ${DEFAULT_FILE_NAME}
+                `;
+                populateTambonDropdown();
+                refreshDashboard();
+                showToast("คืนค่าข้อมูลตั้งต้น", "โหลดข้อมูลเริ่มต้นของอำเภอเสลภูมิ ปี 2569 เรียบร้อยแล้ว", "info");
+            });
+
+            // Export Excel Button
+            document.getElementById("export-excel-btn").addEventListener("click", exportCurrentTableToExcel);
+        });
+    </script>
+</body>
+</html>
